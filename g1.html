@@ -1,0 +1,138 @@
+<html>
+<head>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script type="text/javascript">
+
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+
+      var data = google.visualization.arrayToDataTable([
+        ['Platform', 'Customers', { role: 'style' }, { role: 'annotation' }],
+        ['Shopee', 7, '#42A5F5', '7'],
+        ['Lazada', 5, '#FFA726', '5'],
+        ['Facebook Shop', 3, '#EF5350', '3'],
+        ['Amazon', 3, '#4DB6AC', '3'],
+        ['JD Central', 2, '#66BB6A', '2']
+      ]);
+
+      var options = {
+        title: 'จำนวนลูกค้าตามแพลตฟอร์ม',
+        subtitle: 'ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน',
+        
+        legend: { position: 'none' },
+        
+        vAxis: {
+          title: '', 
+          minValue: 0,
+          maxValue: 8,
+          ticks: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          gridlines: {
+            color: '#E0E0E0', // สีเส้น Gridlines แนวนอน
+            count: 9          // จำนวนเส้น Gridlines (0 ถึง 8 คือ 9 เส้น)
+          },
+          textStyle: {
+            color: '#888' // ซ่อนตัวเลขแกน Y โดยทำให้สีจางมาก
+          }
+        },
+        
+        hAxis: {
+          title: '',
+          textStyle: {
+            fontSize: 12,
+            color: '#555'
+          }
+        },
+        
+        annotations: {
+          textStyle: {
+            fontSize: 12,
+            color: '#212121'
+          },
+          alwaysOutside: true
+        },
+        
+        fontName: 'Tahoma', 
+
+        // --- เพิ่มลูกเล่นตรงนี้ ---
+        // 1. เพิ่ม Animation
+        animation: {
+          duration: 1000, // ระยะเวลา 1 วินาที
+          easing: 'out',  // รูปแบบการเคลื่อนไหว
+          startup: true   // ให้ Animation ทำงานเมื่อโหลดกราฟ
+        },
+        
+        // 2. ตั้งค่า Tooltip (เมื่อนำเมาส์ไปชี้)
+        tooltip: {
+          isHtml: true, // อนุญาตให้ใช้ HTML ใน Tooltip (ถ้าต้องการจัดรูปแบบซับซ้อน)
+          textStyle: {
+            fontSize: 13,
+            color: '#333'
+          },
+          showColorCode: true // แสดงสี่เหลี่ยมสีของแท่ง
+        },
+
+        // 3. กำหนดสีพื้นหลัง
+        backgroundColor: {
+          fill: '#FFFFFF', // สีพื้นหลังกราฟ
+          stroke: '#E0E0E0', // สีเส้นขอบกราฟ
+          strokeWidth: 1     // ความหนาเส้นขอบ
+        },
+
+        // 4. ปรับแต่งเส้นขอบของกราฟโดยรวม
+        chartArea: {
+          backgroundColor: {
+            stroke: '#E0E0E0', // สีเส้นขอบพื้นที่กราฟ
+            strokeWidth: 0     // ความหนาเส้นขอบพื้นที่กราฟ (0 คือไม่แสดง)
+          },
+          left: 60, right: 20, top: 60, bottom: 40 // ปรับขอบเขตพื้นที่กราฟ
+        },
+
+        // 5. เพิ่มลูกเล่นเมื่อ Hover (เลือกแท่งกราฟ)
+        // คุณสมบัตินี้อยู่ใน series.data.color ในส่วนของ data array แทน
+        // แต่ใน Google Charts จะใช้ 'focusTarget' ใน options เพื่อควบคุม hover
+        focusTarget: 'datum', // ทำให้เวลา hover จะเลือกข้อมูลแท่งเดียว
+        series: {
+          0: {
+            // นี่คือวิธีการเพิ่มความสว่างเมื่อ hover ใน Google Charts
+            // โดยปกติจะควบคุมด้วย CSS หรือ event listener เพิ่มเติม
+            // แต่สำหรับ ColumnChart เราสามารถใช้ selectionMode ได้
+            // สำหรับการเปลี่ยนสีแบบ "สว่างขึ้น" โดยตรง ต้องใช้ event listeners และโค้ด JavaScript เพิ่มเติม
+            // หากต้องการแค่ให้มีไฮไลท์เบื้องต้น focusTarget ก็เพียงพอแล้ว
+          }
+        }
+      };
+
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart_div'));
+      
+      // เพิ่ม Event Listener สำหรับการ Hover เพื่อเปลี่ยนสี (เป็นลูกเล่นที่ต้องเขียนเพิ่ม)
+      // Google Charts ไม่มี property สำหรับ hover color โดยตรงใน options สำหรับ column chart
+      // หากต้องการจริงๆ ต้องดักจับ 'onmouseover' event และปรับ styling เอง ซึ่งจะซับซ้อนขึ้น
+      // ในตัวอย่างนี้จะใช้ focusTarget ที่ทำให้มีไฮไลท์ขึ้นมาเล็กน้อยแทน
+
+      chart.draw(data, options);
+    }
+  </script>
+  <style>
+    /* เพิ่ม CSS เพื่อทำให้พื้นหลังดูดีขึ้น */
+    body {
+      font-family: 'Tahoma', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f9f9f9; /* สีพื้นหลังของหน้าเว็บ */
+    }
+    #chart_div {
+      border-radius: 8px; /* ขอบโค้งมน */
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* เพิ่มเงา */
+      overflow: hidden; /* ซ่อนส่วนเกิน */
+    }
+  </style>
+</head>
+<body>
+  <div id="chart_div" style="width: 800px; height: 500px;"></div>
+</body>
+</html>

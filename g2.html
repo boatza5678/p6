@@ -1,0 +1,193 @@
+<html>
+<head>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script type="text/javascript">
+
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+
+      // ข้อมูลลูกค้าและสีที่กำหนด
+      var rawData = [
+        ['Shopee', 7, '#42A5F5'],
+        ['Lazada', 5, '#FFA726'],
+        ['Facebook Shop', 3, '#EF5350'],
+        ['Amazon', 3, '#4DB6AC'],
+        ['JD Central', 2, '#66BB6A']
+      ];
+      var totalCustomers = rawData.reduce((sum, item) => sum + item[1], 0);
+
+      // สร้าง DataTable สำหรับกราฟ
+      var data = new google.visualization.DataTable();
+      data.addColumn('string', 'Platform');
+      data.addColumn('number', 'Customers');
+      // เพิ่มคอลัมน์ role สำหรับ tooltip (ถ้าใช้ isHtml:true)
+      data.addColumn({type: 'string', role: 'tooltip', p: {'html': true}});
+      data.addColumn({type: 'string', role: 'style'}); // สำหรับสี
+
+      rawData.forEach(item => {
+        var platformName = item[0];
+        var customerCount = item[1];
+        var color = item[2];
+        var percentage = (customerCount / totalCustomers * 100).toFixed(1);
+
+        // สร้าง HTML สำหรับ Tooltip ที่สวยงาม
+        var tooltipHtml = `<div style="padding:10px; border-bottom: 2px solid ${color};">` +
+                          `<b style="font-size:14px;">${platformName}</b><br>` +
+                          `ลูกค้า: ${customerCount} คน (${percentage}%)` +
+                          `</div>`;
+        data.addRow([platformName + ' (' + customerCount + ' คน)', customerCount, tooltipHtml, color]);
+      });
+
+      var options = {
+        title: 'สัดส่วนลูกค้าตามแพลตฟอร์ม',
+        titleTextStyle: {
+          fontSize: 18,
+          bold: true,
+          fontName: 'Tahoma',
+          color: '#333',
+          alignment: 'center'
+        },
+        subtitle: 'ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน',
+        subtitleTextStyle: {
+          fontSize: 13,
+          fontName: 'Tahoma',
+          color: '#666',
+          alignment: 'center'
+        },
+        
+        colors: rawData.map(item => item[2]), // ใช้สีจาก rawData
+        
+        legend: {
+          position: 'right', 
+          alignment: 'center',
+          textStyle: {
+            fontSize: 12,
+            fontName: 'Tahoma',
+            color: '#555'
+          }
+        },
+        
+        fontName: 'Tahoma',
+
+        animation: {
+          duration: 1200, // เพิ่มเวลา animation ให้ช้าลงเล็กน้อย
+          easing: 'inAndOut', // รูปแบบการเคลื่อนไหวที่นุ่มนวลขึ้น
+          startup: true
+        },
+        
+        tooltip: {
+          isHtml: true, // เปิดใช้งาน HTML ใน Tooltip
+          trigger: 'focus' // แสดงเมื่อคลิก หรือ 'selection'
+        },
+
+        pieSliceText: 'percentage',
+        pieSliceTextStyle: {
+          color: 'white', // เปลี่ยนสีตัวเลขเปอร์เซ็นต์เป็นขาวเพื่อให้เห็นชัดบนสีเข้ม
+          fontSize: 12,
+          fontName: 'Tahoma',
+          bold: true
+        },
+
+        pieHole: 0.4, 
+
+        // Exploding Slices: จะใช้ event handler เพื่อจัดการเมื่อมีการคลิก
+        // slices: {
+        //   0: { offset: 0.2 }, // ตัวอย่างการดึง slice 0 ออก
+        //   1: { offset: 0 }
+        // }
+        // เราจะใช้โค้ด JavaScript ในการทำ Exploding slice
+        
+        // Background และ Chart Area
+        backgroundColor: {
+            fill: '#FFFFFF',
+            stroke: '#EFEFEF', // สีขอบนอกกราฟ
+            strokeWidth: 1
+        },
+        chartArea: {
+            left: '5%',
+            top: '15%',
+            width: '90%',
+            height: '75%',
+            backgroundColor: {
+                stroke: '#E0E0E0',
+                strokeWidth: 0
+            }
+        },
+      };
+
+      var chart = new google.visualization.PieChart(document.getElementById('chart_div'));
+      
+      // --- เพิ่มลูกเล่น: Exploding Slices เมื่อคลิก ---
+      var previousSelection = -1; // เก็บ index ของ slice ที่เคยถูกเลือก
+
+      function selectHandler() {
+        var selectedItem = chart.getSelection()[0];
+        if (selectedItem) {
+          var selectedSlice = selectedItem.row;
+
+          // ถ้าคลิกซ้ำที่เดิม ให้กลับสู่ปกติ
+          if (selectedSlice === previousSelection) {
+            options.slices[selectedSlice] = { offset: 0 };
+            previousSelection = -1;
+          } else {
+            // ดึง slice ที่ถูกเลือกออก
+            for (var i = 0; i < data.getNumberOfRows(); i++) {
+              options.slices[i] = { offset: 0 }; // รีเซ็ตทุก slice
+            }
+            options.slices[selectedSlice] = { offset: 0.1 }; // ดึง slice ออก 10%
+
+            previousSelection = selectedSlice;
+          }
+          
+          // วาดกราฟใหม่พร้อม options ที่อัปเดต
+          chart.draw(data, options);
+        }
+      }
+
+      google.visualization.events.addListener(chart, 'select', selectHandler);
+      // ------------------------------------------------
+
+      chart.draw(data, options);
+
+      // เพิ่ม CSS สำหรับ Responsive Design
+      window.addEventListener('resize', () => {
+        chart.draw(data, options);
+      });
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Tahoma', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f0f2f5; /* สีพื้นหลังหน้าเว็บที่ทันสมัยขึ้น */
+    }
+    #chart_div {
+      border-radius: 12px; /* ขอบโค้งมนมากขึ้น */
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15); /* เงาที่ลึกขึ้น */
+      overflow: hidden;
+      background-color: #FFFFFF; /* พื้นหลังของ div เอง */
+      transition: all 0.3s ease-in-out; /* เพิ่ม transition สำหรับ hover */
+    }
+    #chart_div:hover {
+        box-shadow: 0 12px 24px rgba(0,0,0,0.2); /* เงาที่เข้มขึ้นเมื่อ hover */
+    }
+    /* ปรับแต่ง tooltip ของ Google Charts โดยตรง (มีข้อจำกัด) */
+    .google-visualization-tooltip {
+        border-radius: 8px !important;
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+        border: none !important;
+        font-family: 'Tahoma', sans-serif !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="chart_div" style="width: 90%; max-width: 900px; height: 550px;"></div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<html>
+<head>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script type="text/javascript">
+
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+
+      // 1. เตรียมข้อมูล
+      // ['แกน X', 'ค่า Y', { role: 'annotation' }, { role: 'tooltip', p: {'html': true} }]
+      var data = google.visualization.arrayToDataTable([
+        ['ช่วงค่าใช้จ่าย', 'จำนวนลูกค้า', { role: 'annotation' }, { role: 'tooltip', p: {'html': true} }],
+        
+        ['600 - 2,000 บาท', 6, '6 คน', 
+         createTooltip('600 - 2,000 บาท', 6)],
+         
+        ['2,000 - 3,000 บาท', 7, '7 คน', 
+         createTooltip('2,000 - 3,000 บาท', 7)],
+         
+        ['3,000 - 4,000 บาท', 2, '2 คน', 
+         createTooltip('3,000 - 4,000 บาท', 2)],
+         
+        ['4,000 - 5,000 บาท', 3, '3 คน', 
+         createTooltip('4,000 - 5,000 บาท', 3)],
+         
+        ['5,000 - 7,000 บาท', 2, '2 คน', 
+         createTooltip('5,000 - 7,000 บาท', 2)]
+      ]);
+
+      // ฟังก์ชันช่วยสร้าง HTML Tooltip
+      function createTooltip(range, customers) {
+        return '<div style="padding:10px; min-width:150px; font-family: Tahoma, sans-serif;">' +
+               '<b style="color: #42A5F5; font-size: 14px;">' + range + '</b><br>' +
+               '<span style="font-size: 13px;">จำนวน: <b>' + customers + ' คน</b></span>' +
+               '</div>';
+      }
+
+      // 2. ตั้งค่าตัวเลือก (Options)
+      var options = {
+        title: 'จำนวนลูกค้าในแต่ละช่วงค่าใช้จ่าย',
+        fontName: 'Tahoma',
+        titleTextStyle: {
+          fontSize: 18,
+          bold: true,
+          color: '#333'
+        },
+        
+        // ซ่อน Legend
+        legend: { position: 'none' },
+        
+        // ตั้งค่าแกน Y (แนวตั้ง)
+        vAxis: {
+          title: 'จำนวนลูกค้า (คน)',
+          minValue: 0,
+          maxValue: 10,
+          ticks: [0, 2, 4, 6, 8, 10], // แสดงเฉพาะเลขคู่ (หรือ [0, 1, ..., 10] ตามภาพ)
+          gridlines: {
+            color: '#E0E0E0' // สีเส้นตาราง
+          },
+          minorGridlines: {
+              count: 0 // ไม่แสดงเส้นตารางย่อย
+          }
+        },
+        
+        // ตั้งค่าแกน X (แนวนอน)
+        hAxis: {
+          title: 'ช่วงค่าใช้จ่าย (บาท)'
+        },
+        
+        // แสดงตัวเลขบนจุดข้อมูล (Annotations)
+        annotations: {
+          textStyle: {
+            fontSize: 12,
+            color: '#212121',
+            auraColor: 'white' // เพิ่มขอบสีขาวให้ตัวเลข
+          },
+          stem: { // ซ่อนก้านของ annotation
+            color: 'transparent'
+          },
+          alwaysOutside: false // พยายามให้ตัวเลขอยู่เหนือจุด
+        },
+
+        // --- เพิ่มลูกเล่นตรงนี้ ---
+        
+        // 1. Animation
+        animation: {
+          duration: 1200,
+          easing: 'inAndOut', // รูปแบบการเคลื่อนไหว
+          startup: true      // ให้ Animation ทำงานเมื่อโหลด
+        },
+        
+        // 2. สีของเส้นและพื้นที่
+        colors: ['#42A5F5'], // สีเส้นและสีพื้นที่ (สีฟ้า)
+        areaOpacity: 0.2,    // ความโปร่งใสของพื้นที่ใต้กราฟ
+        lineWidth: 3,        // ความหนาของเส้น
+        
+        // 3. รูปแบบจุดข้อมูล
+        pointSize: 7,        // ขนาดจุดปกติ
+        pointShape: 'circle',
+        
+        // 4. Tooltip (เปิดใช้งาน HTML)
+        tooltip: {
+          isHtml: true,
+          trigger: 'focus' // แสดงเมื่อชี้หรือเลือก
+        },
+        
+        // 5. Crosshair (เส้นตามเมาส์)
+        crosshair: {
+          trigger: 'both', // แสดงเมื่อเมาส์ผ่าน
+          orientation: 'vertical',
+          color: '#999',
+          opacity: 0.5,
+          dashed: true
+        },
+
+        // 6. Interaction (ลูกเล่นเมื่อเอาเมาส์ไปชี้)
+        focusTarget: 'datum', // ทำให้จุดและ tooltip ทำงานพร้อมกัน
+        
+        // 7. พื้นหลังและขอบเขต
+        backgroundColor: {
+            fill: '#FFFFFF',
+            stroke: '#EFEFEF',
+            strokeWidth: 1
+        },
+        chartArea: {
+          left: '10%',
+          top: '15%',
+          width: '85%',
+          height: '65%'
+        }
+      };
+
+      // 3. สร้างและวาดกราฟ
+      // ใช้ AreaChart แทน LineChart เพื่อให้มีพื้นที่ใต้กราฟ
+      var chart = new google.visualization.AreaChart(document.getElementById('chart_div'));
+      chart.draw(data, options);
+
+      // ทำให้กราฟ Responsive (วาดใหม่เมื่อย่อ-ขยายหน้าจอ)
+      window.addEventListener('resize', () => {
+        chart.draw(data, options);
+      });
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Tahoma', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f0f2f5; 
+    }
+    #chart_div {
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+    /* ปรับแต่ง HTML Tooltip */
+    .google-visualization-tooltip {
+        border-radius: 8px !important;
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+        border: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="chart_div" style="width: 90%; max-width: 900px; height: 500px;"></div>
+</body>
+</html>
